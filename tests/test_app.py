@@ -140,6 +140,22 @@ class RealEstateBotTests(unittest.TestCase):
         self.assertEqual(reply, WELCOME_MESSAGE)
         self.assertEqual(images, [])
 
+    @patch("app.services.chat_service.client.chat.completions.create")
+    @patch("app.services.chat_service.log_chat_turn")
+    def test_process_message_always_returns_welcome_message_only(self, _mock_log, mock_llm):
+        for text in (
+            "كم سعر ايفون 15",
+            "السلام عليكم ابي شاحن بيسوس",
+            "شنو العروض عندكم؟",
+            "شكرا جزيلا",
+            "Do you have Anker power bank?",
+            "",
+        ):
+            reply, images = process_message("+96566907790", text)
+            self.assertEqual(reply, WELCOME_MESSAGE)
+            self.assertEqual(images, [])
+        mock_llm.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
